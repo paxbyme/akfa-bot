@@ -16,3 +16,4 @@ Ma’lumotlar attendance.sqlite3 faylida saqlanadi. Serverda DB_PATH orqali doim
 Bot va Mini App bitta jarayonda umumiy bazadan foydalanadi. Serverda 8080-portni HTTPS domenining ildiziga proksi qiling. .env fayliga MINI_APP_URL=https://sizning-domенingiz.uz va zarur bo‘lsa PORT qiymatini kiriting. Botni qayta ishga tushirganda shaxsiy chat menyusida Davomat tugmasi paydo bo‘ladi. Yangi xodim avval taklif havolasi orqali botga kirishi kerak.
 # akfa-bot
 # akfa-bot
+# akfa-bot
