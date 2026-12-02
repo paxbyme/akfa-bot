@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><title>Hisobcha · Moliya daftari</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--ink:#183e34;--green:#136149;--line:#d6e3dc;--muted:#50695e}
+body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+header{background:#103f32;color:white;padding:17px max(20px,calc((100% - 1060px)/2));font-size:24px;font-weight:750;letter-spacing:-1px;display:flex;align-items:center;gap:10px}
+.mark{display:inline-grid;place-items:center;border-radius:10px;width:36px;height:36px;background:#d7f496;color:#164432;font-size:29px}
+main{max-width:1100px;padding:28px 20px 64px;margin:auto}
+nav,.bar,.controls,.metrics,.exports{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{gap:4px;border-bottom:1px solid var(--line);padding-bottom:12px}
+nav a{color:var(--muted);text-decoration:none;padding:9px 14px;border-radius:9px;font-weight:650}
+nav a[aria-current=page]{color:var(--ink);background:#dcebdd}
+.bar{justify-content:space-between;margin:26px 0 18px}h1,h2,p{margin:0}h1{font-size:clamp(27px,5vw,44px);line-height:1.12;letter-spacing:-.045em}h2{font-size:20px;letter-spacing:-.025em;margin-bottom:12px}
+section,dialog,.card{background:white;border:1px solid var(--line);border-radius:18px;padding:22px}
+.controls{align-items:flex-end;margin-bottom:16px}.controls label{flex:1;min-width:140px}
+label{display:block;color:#38564a;font-weight:600;font-size:14px}form{display:grid;gap:14px}
+button,input,select{font:inherit;border:1px solid #b4cabd;border-radius:9px;color:var(--ink);background:white;padding:10px 13px}button{cursor:pointer;font-weight:620}button:disabled{opacity:.5}input,select{display:block;margin-top:4px;width:100%;min-width:0;font-size:16px}.save{background:var(--green);border-color:var(--green);color:white}
+:focus-visible{outline:3px solid #35896f;outline-offset:2px}
+.summary{background:#124936;color:white;border-radius:20px;padding:clamp(20px,4vw,36px);margin-bottom:16px}.summary h2{margin:8px 0 0}.summary strong{display:block;font-size:clamp(28px,5vw,52px);color:#ddf7a6;letter-spacing:-.04em}.metrics{border-top:1px solid #558069;margin-top:18px;padding-top:14px;gap:32px}.metrics b,.row small{display:block}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row span{flex:1;min-width:0;overflow-wrap:anywhere}.row small{color:var(--muted)}.income{color:#116342}.expense{color:#953b2f}.row button{padding:6px 12px}
+#auth,dialog{width:min(440px,calc(100% - 32px));margin:clamp(24px,8vh,84px) auto}dialog{color:var(--ink);max-height:86vh;overflow:auto}dialog::backdrop{background:#11291ed1}dialog .bar{margin:0 0 12px}dialog h2{margin:0}
+#settings details{margin-top:16px}#settings summary{cursor:pointer}#passwordForm{margin-top:12px}#settings{max-width:620px}#settings button{margin-top:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}.scroll{overflow:auto}.exports{margin:18px 0 0}p[role=status]:not(:empty){margin-top:12px}.empty{color:var(--muted)}
+@media(max-width:600px){main{padding:12px 14px 32px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:2px}nav a{text-align:center;padding:10px 2px;font-size:14px}.bar{margin:20px 0 14px}section,.card{padding:16px}.row{flex-wrap:wrap}.controls{gap:8px}.controls label{min-width:120px}th,td{font-size:14px}}
+#roster{display:grid;gap:14px}
+.staff-card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px}
+.staff-heading,.staff-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.staff-heading{justify-content:space-between}.staff-heading strong{font-size:18px;overflow-wrap:anywhere}.staff-heading small{padding:3px 9px;border-radius:20px;background:#eef4ed;color:var(--muted)}
+.staff-card dl{margin:12px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px}
+.staff-card dt{color:var(--muted)}.staff-card dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+.staff-actions{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.staff-actions button{min-height:44px;font-size:14px;padding:8px 12px}
+.password-control{display:flex;align-items:stretch;gap:6px;margin-top:4px}
+.password-control input{flex:1;margin:0}
+.password-control .reveal,#settings .password-control .reveal{margin:0;min-width:86px;font-size:14px;padding:8px}
+#messages article,#teamList article{border-top:1px solid var(--line);margin:12px 0;padding:12px 0;overflow-wrap:anywhere}#messages p{white-space:pre-wrap}#messages img,#messages audio{display:block;max-width:100%;max-height:220px}#chat textarea{display:block;width:100%;min-height:70px}#teamList button{margin:4px}</style><script defer src="https://telegram.org/js/telegram-web-app.js"></script><script defer src="./app.js"></script></head><body>
+<header><span aria-hidden="true" class="mark">≋</span>Hisobcha</header>
+<section id="auth"><h2>Hisobga kirish</h2><form id="login"><label>Telefon raqami<input name="phone" type="tel" autocomplete="username" placeholder="+998" required></label><div><label for="login-password">Parol</label><div class="password-control"><input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required><button type="button" class="reveal" aria-controls="login-password" aria-label="Parol: ko‘rsatish">Ko‘rsatish</button></div></div><button type="submit" class="save">Kirish</button></form><p role="status" id="loginStatus"></p></section>
+<main id="ledger" hidden><nav aria-label="Asosiy menyu">
+<a href="#overview">Asosiy</a><a href="#entries">Yozuvlar</a><a href="#reports">Hisobotlar</a><a href="#attendance">Davomat</a><a href="#teams">Jamoalar</a><a href="#chat">Hisobot chati</a><a href="#settings">Hisobim</a></nav>
+<section id="payAlerts" hidden aria-label="Oylik eslatmalari"><h2>Oylik eslatmalari</h2><div id="payList" role="status"></div></section>
+<div class="bar"><h1 id="title">Umumiy ko‘rinish</h1><button class="save" id="openEntry">+ Yozuv qo‘shish</button></div>
+<section class="controls" aria-label="Hisobot davri">
+<label>Hisobot davri<select id="period"><option value="all">Barcha sanalar</option><option value="day">Kunlik</option><option value="week">Haftalik</option><option value="month">Oylik</option><option value="range">Sanalar oralig‘i</option></select></label>
+<label><span id="dateLabel">Kun</span><input id="filter" type="date" required></label>
+<label id="endLabel" hidden>Oxirgi sana<input id="end" type="date"></label></section>
+<div class="summary"><small id="rangeText"></small><h2>Davr bo‘yicha qoldiq</h2><strong id="balance"></strong><div class="metrics"><div>Daromad<b id="income"></b></div><div>Xarajat<b id="expense"></b></div></div></div>
+
+<section id="overview"><h2>Oxirgi yozuvlar</h2><div id="recent"></div><a href="#entries">Barcha yozuvlarni ko‘rish</a></section>
+<section id="entries" hidden><h2>Davr yozuvlari</h2><div id="list"></div></section>
+<section id="reports" hidden><h2>Kunlar bo‘yicha statistika</h2><div class="scroll"><table><thead><tr><th>Sana</th><th>Daromad</th><th>Xarajat</th><th>Qoldiq</th></tr></thead><tbody id="daily"></tbody></table></div><div class="exports"><button id="pdf">PDF yuklash</button><button id="csv">Google Sheets uchun CSV</button></div></section>
+<section id="attendance" hidden>
+<div class="bar"><label>Davomat sanasi<input type="date" id="attendanceDay" required></label>
+<details><summary>Ishchi qo‘shish</summary><form id="staffForm"><label>Ism va familiya<input name="name" maxlength="80" required></label><label>Oylik maosh (so‘m, ixtiyoriy)<input id="staffSalary" type="text" inputmode="numeric" pattern="[0-9 ]+" maxlength="16" placeholder="3 000 000"></label><label>Har oydagi to‘lov kuni (1–31)<input id="staffPayday" type="number" min="1" max="31" step="1" inputmode="numeric" placeholder="Masalan, 25"></label><button>Ro‘yxatga qo‘shish</button></form></details></div>
+<button hidden id="enablePayAlerts">Brauzer bildirishnomalarini yoqish</button><p id="payPermission" role="status"></p><h2>Ishchilar davomati</h2><div id="roster"></div><p id="attendanceStatus" role="status"></p>
+<form id="advanceForm" hidden><h2 id="advanceName"></h2><p id="advanceLimit"></p><label>Avans summasi (so‘m)<input id="advanceAmount" type="text" required inputmode="numeric" pattern="[0-9 ]+" maxlength="16"></label><button class="save">Avansni saqlash</button><button type="button" id="cancelAdvance">Bekor qilish</button></form>
+<form id="salaryForm" hidden><h2 id="salaryName"></h2><label>Oylik maosh (so‘m)<input id="editSalary" type="text" required inputmode="numeric" pattern="[0-9 ]+" maxlength="16" placeholder="3 000 000"></label><label>Har oydagi to‘lov kuni (1–31)<input id="editPayday" type="number" min="1" max="31" step="1" inputmode="numeric" placeholder="Masalan, 25"></label><button class="save">Oylikni saqlash</button><button type="button" id="cancelSalary">Bekor qilish</button></form>
+<form id="markForm" hidden><h2 id="workerName"></h2><label>Holat<select id="markState"><option value="present">Keldi</option><option value="absent">Kelmadi</option></select></label>
+<label id="arrivalLabel">Kelgan vaqti<input type="time" id="arrival" required></label><button class="save">Davomatni saqlash</button><button type="button" id="cancelMark">Bekor qilish</button></form></section>
+<section id="teams" hidden><h2>Jamoalar</h2><form id="createTeam"><label>Yangi jamoa nomi<input name="name" required maxlength="80"></label><button>Jamoa yaratish</button></form><div id="teamList"></div><p id="teamStatus" role="status"></p></section>
+<section id="chat" hidden><h2>Kunlik hisobot chati</h2><label>Suhbat<select id="thread"></select></label><label>Hisobot sanasi<input type="date" id="chatDay"></label><div id="messages"></div>
+<form id="sendMessage"><label>Xabar<textarea id="messageText" maxlength="4000"></textarea></label><label>Rasm, audio yoki fayl (10 MB gacha)<input type="file" id="attachment"></label><button type="button" id="recordVoice">Ovoz yozish</button><span id="voiceState" role="status"></span><button type="submit">Yuborish</button></form><p id="chatStatus" role="status"></p></section>
+<section id="settings" hidden><h2>Akkaunt</h2><p id="account"></p><button id="logout">Hisobdan chiqish</button><button hidden id="migrate">Shu qurilmadagi eski yozuvlarni ko‘chirish</button><details id="passwordPanel"><summary>Parolni o‘zgartirish</summary>
+<form id="passwordForm">
+<div><label for="passwordForm-currentPassword">Joriy parol</label><div class="password-control"><input id="passwordForm-currentPassword" name="currentPassword" type="password" autocomplete="current-password" maxlength="128" required><button type="button" class="reveal" aria-controls="passwordForm-currentPassword" aria-label="Joriy parol: ko‘rsatish">Ko‘rsatish</button></div></div>
+<div><label for="passwordForm-newPassword">Yangi parol (kamida 10 belgi)</label><div class="password-control"><input id="passwordForm-newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><button type="button" class="reveal" aria-controls="passwordForm-newPassword" aria-label="Yangi parol (kamida 10 belgi): ko‘rsatish">Ko‘rsatish</button></div></div>
+<div><label for="passwordForm-confirmPassword">Yangi parolni takrorlang</label><div class="password-control"><input id="passwordForm-confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" maxlength="128" required><button type="button" class="reveal" aria-controls="passwordForm-confirmPassword" aria-label="Yangi parolni takrorlang: ko‘rsatish">Ko‘rsatish</button></div></div>
+<button type="submit" class="save">Parolni saqlash</button></form><p id="passwordStatus" role="status"></p></details>
+<details id="manage" hidden><summary>Admin qo‘shish</summary><form id="newAdmin"><label>Admin telefoni<input name="phone" type="tel" required placeholder="+998"></label><div><label for="newAdmin-password">Parol (kamida 10 belgi)</label><div class="password-control"><input id="newAdmin-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><button type="button" class="reveal" aria-controls="newAdmin-password" aria-label="Parol (kamida 10 belgi): ko‘rsatish">Ko‘rsatish</button></div></div><button type="submit">Admin yaratish</button></form><p id="adminStatus" role="status"></p></details></section>
+<p id="status" role="status"></p>
+<dialog id="composer" aria-labelledby="composeTitle"><div class="bar"><h2 id="composeTitle">Yozuv qo‘shish</h2><button id="closeEntry" aria-label="Yopish">×</button></div><form id="entry"><label>Yozuv turi<select id="kind"><option value="expense">Xarajat</option><option value="income">Daromad</option></select></label><label>Summa (so‘m)<input id="amount" type="text" pattern="[0-9 ]+" maxlength="16" required placeholder="0" inputmode="numeric"></label><label>Toifa<select id="category"></select></label><label>Sana<input id="date" type="date" required></label><label>Izoh (ixtiyoriy)<input id="note" maxlength="120" placeholder="Masalan, tushlik"></label><button class="save">Yozuvni saqlash</button></form><p id="entryStatus" role="status"></p></dialog>
+</main></body></html>
