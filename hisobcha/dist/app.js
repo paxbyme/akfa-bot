@@ -10,10 +10,7 @@ for (const button of document.querySelectorAll('.password-control .reveal')) {
   button.onclick = () => showPassword(field.type === 'password');
   field.form.addEventListener('reset', () => showPassword(false));
 }
-const tg = window.Telegram?.WebApp;
-tg?.ready();
-tg?.expand();
-const key = 'hisobcha.v1.' + (tg?.initDataUnsafe?.user?.id || 'browser');
+const key = 'hisobcha.v1.browser';
 const now = new Date();
 const today = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
 el('date').value = el('end').value = el('filter').value = today;
@@ -23,6 +20,7 @@ function records() { return rows; }
 let rosterRequest = 0;
 let selectedStaff = '';
 el('attendanceDay').value = today;
+let meterContext=null, meterFrame=0, recordedDuration="", chatAccount="";
 let chatSession=0, messageRequest=0, teamRequest=0, recorder=null, voice=null;
 const sections = {teams:'Jamoalar',chat:'Hisobot chati',overview:'Umumiy ko‘rinish', entries:'Yozuvlar', reports:'Hisobotlar', settings:'Hisobim', attendance:'Davomat'};
 function navigate() {
@@ -60,7 +58,7 @@ function locked() {
   el('payAlerts').hidden = true;
   el('payList').replaceChildren();
   el('composer').close();
-  chatSession++; teamRequest++; resetVoice(); el('sendMessage').reset(); el('messages').replaceChildren(); el('teamList').replaceChildren();
+  chatSession++; teamRequest++; resetVoice(); el('sendMessage').reset();updateComposer(); el('messages').replaceChildren(); el('teamList').replaceChildren();
   rosterRequest++;
   el('roster').replaceChildren();
   el('advanceForm').hidden = true;
@@ -106,6 +104,7 @@ async function api(action, body={}) {
 async function refresh() {
   const data = await api('state');
   rows = data.rows;
+  chatAccount = data.phone;
   reminderAccount = data.phone;
   updatePayAlerts();
   el('auth').hidden = true;
@@ -624,13 +623,59 @@ async function loadTeams() {
     }
   }catch(error){el('teamStatus').textContent=error.message;}
 }
+function updateComposer(){
+  const file=el('attachment').files[0], recording=Boolean(recorder);
+  const ready=Boolean(voice || file || el('messageText').value.trim());
+  el('chatSend').hidden=recording || !ready;
+  el('recordVoice').hidden=!recording && ready;
+  el('attachButton').disabled=recording;
+  el('messageText').readOnly=recording;
+  el('draftInfo').hidden=!recording && !voice && !file;
+  el('sendMessage').classList.toggle('recording',recording);
+  const label=recording?'Yozishni tugatish':'Ovoz yozish';
+  el('recordVoice').title=label;
+  el('recordVoice').setAttribute('aria-label',label);
+  el('voiceState').textContent=recording?'Ovoz yozilmoqda':voice?'Ovozli xabar tayyor':file?.name||'';
+  el('recordTime').textContent=recording?'0:00':voice?recordedDuration:'';
+  el('volume').hidden=!recording || !meterContext;
+}
+function stopMeter(){
+  cancelAnimationFrame(meterFrame);
+  if(meterContext){meterContext.close().catch(()=>{});meterContext=null;}
+}
+function startMeter(stream){
+  let analyser, samples;
+  try{
+    meterContext=new AudioContext();
+    analyser=meterContext.createAnalyser();
+    meterContext.createMediaStreamSource(stream).connect(analyser);
+    samples=new Uint8Array(analyser.fftSize);
+    meterContext.resume().catch(()=>{});
+  }catch{stopMeter();}
+  updateComposer();
+  const start=performance.now();
+  function tick(){
+    const secs=Math.floor((performance.now()-start)/1000);
+    recordedDuration=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
+    el('recordTime').textContent=recordedDuration;
+    if(analyser && samples){
+      analyser.getByteTimeDomainData(samples);
+      let peak=0;
+      for(const sample of samples)peak=Math.max(peak,Math.abs(sample-128));
+      el('volume').value=Math.min(1,peak/64);
+    }
+    meterFrame=requestAnimationFrame(tick);
+  }
+  tick();
+}
 function resetVoice(){
+  stopMeter();
   if(recorder){recorder.onstop=null;if(recorder.state!=='inactive')recorder.stop();recorder.stream.getTracks().forEach(t=>t.stop());recorder=null;}
-  voice=null;el('voiceState').textContent='';el('recordVoice').textContent='Ovoz yozish';
+  voice=null;recordedDuration='';updateComposer();
 }
 async function openThreads(){
   const generation=chatSession;
-  el('thread').replaceChildren();el('messages').replaceChildren();el('sendMessage').reset();el('chatStatus').textContent='';
+  el('thread').replaceChildren();el('messages').replaceChildren();el('sendMessage').reset();updateComposer();el('chatStatus').textContent='';
   el('chatDay').value ||= today;
   try{
     const {admins,superUser}=await api('threads');
@@ -649,10 +694,11 @@ async function loadMessages(){
     if(version!==messageRequest || generation!==chatSession)return;
     const box=el('messages');
     if(box.dataset.view===JSON.stringify([admin,day,messages.length,messages.at(-1)?.id]) && box.childElementCount)return;
+    const follow=!box.childElementCount || box.scrollHeight-box.clientHeight-box.scrollTop<64;
     box.replaceChildren();box.dataset.view=JSON.stringify([admin,day,messages.length,messages.at(-1)?.id]);
     if(!messages.length)box.append(node('p','Bu sana uchun xabar yo‘q.'));
     for(const msg of messages){
-      const card=node('article','');card.append(node('strong',(msg.sender===admin?'Admin':'Super admin')+' · '+new Date(msg.sent*1000).toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})));
+      const card=node('article','');card.classList.toggle('mine',msg.sender===chatAccount);
       if(msg.text)card.append(node('p',msg.text));
       if(msg.filename){
         const url='/api/attachment/'+msg.id;
@@ -660,13 +706,18 @@ async function loadMessages(){
         if(/^audio\//.test(msg.mime)){const audio=document.createElement('audio');audio.src=url;audio.controls=true;audio.preload='none';card.append(audio);}
         const link=node('a',msg.filename);link.href=url;link.download=msg.filename;card.append(link);
       }
+      card.append(node('time',new Date(msg.sent*1000).toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})));
       box.append(card);
     }
+    if(follow)box.scrollTop=box.scrollHeight;
   }catch(error){if(generation===chatSession)el('chatStatus').textContent=error.message;}
 }
-function changeThread(){chatSession++;messageRequest++;resetVoice();el('sendMessage').reset();el('messages').replaceChildren();el('chatStatus').textContent='';loadMessages();}
+function changeThread(){chatSession++;messageRequest++;resetVoice();el('sendMessage').reset();updateComposer();el('messages').replaceChildren();el('chatStatus').textContent='';loadMessages();}
 el('thread').onchange=el('chatDay').onchange=changeThread;
 setInterval(()=>{if(!document.hidden && !el('ledger').hidden && !el('chat').hidden)loadMessages();},8000);
+el('attachButton').onclick=()=>el('attachment').click();
+el('discardDraft').onclick=()=>{el('attachment').value='';resetVoice();};
+el('messageText').oninput=updateComposer;
 el('attachment').onchange=resetVoice;
 el('recordVoice').onclick=async()=>{
   if(recorder){if(recorder.state==='recording')recorder.stop();return;}
@@ -681,10 +732,10 @@ el('recordVoice').onclick=async()=>{
     current.onstop=()=>{
       stream.getTracks().forEach(t=>t.stop());recorder=null;
       const mime=current.mimeType.split(';')[0];voice=new File(parts,'ovoz.'+(mime.includes('mp4')?'m4a':mime.split('/')[1]),{type:mime});
-      el('attachment').value='';el('voiceState').textContent='Ovoz yuborishga tayyor.';button.textContent='Qayta yozish';
+      stopMeter();el('attachment').value='';updateComposer();
     };
-    recorder.start();button.textContent='Yozishni tugatish';el('voiceState').textContent='Ovoz yozilmoqda…';
-  }catch{stream?.getTracks().forEach(t=>t.stop());recorder=null;el('chatStatus').textContent='Mikrofonni ochib bo‘lmadi. Ruxsatni tekshiring yoki audio fayl tanlang.';}
+    recorder.start();el('chatStatus').textContent='';startMeter(stream);
+  }catch{stream?.getTracks().forEach(t=>t.stop());recorder=null;stopMeter();updateComposer();el('chatStatus').textContent='Mikrofonni ochib bo‘lmadi. Ruxsatni tekshiring yoki audio fayl tanlang.';}
   finally{button.disabled=false;}
 };
 el('sendMessage').onsubmit=async event=>{

@@ -1,5 +1,10 @@
 {
-  "rewrites": [
-    { "source": "/", "destination": "/miniapp.html" }
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://hisobcha-kunlik-daftar.markusxonn.chatgpt.site/",
+      "permanent": false
+    }
   ]
 }

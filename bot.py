@@ -339,57 +339,5 @@ def mini_request(db, user, request, owner, username, now):
                 sites=sites, members=members)
 
 
-def main():
-    load_env(Path(__file__).resolve().with_name(".env"))
-    token = os.environ["BOT_TOKEN"]
-    owner = int(os.environ["OWNER_TELEGRAM_ID"])
-
-    def api(method, **args):
-        data = urlencode({k: json.dumps(v) if isinstance(v,(dict,list)) else v for k,v in args.items()}).encode()
-        with urlopen(f"https://api.telegram.org/bot{token}/{method}", data, timeout=45) as res:
-            return json.load(res)["result"]
-
-    username = api("getMe")["username"]
-    db_path = os.getenv("DB_PATH", "attendance.sqlite3")
-    with closing(database(db_path)) as db:
-        url = os.getenv("MINI_APP_URL", "").strip()
-        if url:
-            from miniapp import start_server
-
-            def dispatch(user, request, now):
-                with closing(sqlite3.connect(db_path)) as conn, conn:
-                    conn.row_factory = sqlite3.Row
-                    return mini_request(conn, user, request, owner, username, now)
-
-            start_server(int(os.getenv("PORT", "8080")), token, dispatch)
-            api("setChatMenuButton", menu_button={"type":"web_app", "text":"Davomat", "web_app":{"url":url}})
-        while True:
-            try:
-                offset = db.execute("SELECT next FROM cursor").fetchone()[0]
-                for update in api("getUpdates", offset=offset, timeout=30, allowed_updates=["message"]):
-                    msg = update.get("message")
-                    with db:
-                        if msg and msg["chat"]["type"] == "private" and msg.get("text"):
-                            if msg["text"].split("@")[0].strip() == "/xarajat":
-                                reply = "Kunlik xarajatlar daftari"
-                                menu = None
-                                if url:
-                                    menu = {"inline_keyboard": [[{"text": "Daftarni ochish", "web_app": {"url": url.rstrip("/") + "/expenses/"}}]]}
-                                else:
-                                    reply = "Daftarni ochish uchun bot sozlamasida MINI_APP_URL kerak."
-                            else:
-                                reply, menu = handle(db,msg,owner,username,int(msg["date"]))
-                            try:
-                                for i in range(0,len(reply),2000):
-                                    api("sendMessage",chat_id=msg["chat"]["id"],text=reply[i:i+2000],**({"reply_markup":menu} if menu else {}))
-                            except HTTPError as exc:
-                                if exc.code != 403:
-                                    raise
-                        db.execute("UPDATE cursor SET next=?", (update["update_id"]+1,))
-            except (OSError, ValueError) as exc:
-                logging.warning("Telegram ulanish xatosi (%s)",type(exc).__name__)
-                time.sleep(5)
-
-
 if __name__ == "__main__":
-    main()
+    print("Hisobcha veb-sayti: https://hisobcha-kunlik-daftar.markusxonn.chatgpt.site/")
