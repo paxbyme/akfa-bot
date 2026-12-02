@@ -370,7 +370,15 @@ def main():
                     msg = update.get("message")
                     with db:
                         if msg and msg["chat"]["type"] == "private" and msg.get("text"):
-                            reply, menu = handle(db,msg,owner,username,int(msg["date"]))
+                            if msg["text"].split("@")[0].strip() == "/xarajat":
+                                reply = "Kunlik xarajatlar daftari"
+                                menu = None
+                                if url:
+                                    menu = {"inline_keyboard": [[{"text": "Daftarni ochish", "web_app": {"url": url.rstrip("/") + "/expenses/"}}]]}
+                                else:
+                                    reply = "Daftarni ochish uchun bot sozlamasida MINI_APP_URL kerak."
+                            else:
+                                reply, menu = handle(db,msg,owner,username,int(msg["date"]))
                             try:
                                 for i in range(0,len(reply),2000):
                                     api("sendMessage",chat_id=msg["chat"]["id"],text=reply[i:i+2000],**({"reply_markup":menu} if menu else {}))

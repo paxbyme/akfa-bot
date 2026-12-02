@@ -34,7 +34,13 @@ def start_server(port, token, dispatch):
             self.wfile.write(data)
 
         def do_GET(self):
-            if urlsplit(self.path).path != "/":
+            path = urlsplit(self.path).path
+            if path in {"/expenses", "/expenses/"}:
+                self.send_response(302)
+                self.send_header("Location", "https://hisobcha-kunlik-daftar.markusxonn.chatgpt.site/")
+                self.end_headers()
+                return
+            if path != "/":
                 return self.send_error(404)
             self.send(200, PAGE.read_bytes(), "text/html")
 
