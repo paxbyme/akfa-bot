@@ -2,6 +2,11 @@
   "outputDirectory": "public",
   "redirects": [
     {
+      "source": "/",
+      "destination": "https://hisobcha-kunlik-daftar.markusxonn.chatgpt.site/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "destination": "https://hisobcha-kunlik-daftar.markusxonn.chatgpt.site/",
       "permanent": false
