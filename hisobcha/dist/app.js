@@ -34,6 +34,9 @@ function navigate() {
       el('title').textContent = title;
     } else link.removeAttribute('aria-current');
   }
+  el('openStaff').hidden = active !== 'attendance';
+  el('openEntry').hidden = active === 'attendance';
+  if(active !== 'attendance' && el('staffDialog').open) el('staffDialog').close();
   document.querySelector('.controls').hidden = ['attendance','settings','teams','chat'].includes(active);
   chatSession++;
   resetVoice();
@@ -49,6 +52,12 @@ el('openEntry').onclick = () => {
   el('composer').showModal();
   el('amount').focus();
 };
+el('openStaff').onclick = () => {
+  el('staffError').textContent = '';
+  el('staffDialog').showModal();
+  el('staffForm').elements.name.focus();
+};
+el('closeStaff').onclick = () => el('staffDialog').close();
 el('closeEntry').onclick = () => el('composer').close();
 let reminderAccount = '';
 let reminderVersion = 0;
@@ -384,10 +393,13 @@ async function loadRoster() {
   el('salaryForm').hidden = true;
   el('markForm').hidden = true;
   el('roster').replaceChildren();
+  el('rosterCount').textContent = '';
   if (!day) return;
   try {
     const {staff} = await api('attendance',{day});
     if (request !== rosterRequest) return;
+    const present = staff.filter(worker => worker.status === 'present').length;
+    el('rosterCount').textContent = staff.length + ' nafar ishchi · ' + present + ' nafar kelgan';
     for (const worker of staff) {
       const row = document.createElement('div');
       row.className = 'staff-card';
@@ -396,6 +408,7 @@ async function loadRoster() {
       const name = document.createElement('strong');
       name.textContent = worker.name;
       const state = document.createElement('small');
+      state.dataset.state = worker.status;
       state.textContent = worker.status === 'present' ? 'Keldi · '+worker.arrival :
         worker.status === 'absent' ? 'Kelmadi' : 'Belgilanmagan';
       heading.append(name,state);
@@ -494,7 +507,7 @@ function attendanceForm(formId,save,message) {
       el('attendanceStatus').textContent = message;
       await loadRoster();
       updatePayAlerts();
-    } catch(err) {el('attendanceStatus').textContent = err.message;}
+    } catch(err) {el(formId === 'staffForm' ? 'staffError' : 'attendanceStatus').textContent = err.message;}
     finally {button.disabled=false;}
   };
 }
@@ -502,7 +515,7 @@ attendanceForm('staffForm',async () => {
   const form = el('staffForm');
   await api('staff',{id:crypto.randomUUID(),name:form.elements.name.value,payday:Number(el('staffPayday').value)||null,salary:Number(el('staffSalary').value.replaceAll(' ','')) || null});
   form.reset();
-  form.closest('details').open=false;
+  el('staffDialog').close();
 },'Ishchi qo‘shildi.');
 attendanceForm('markForm',() => api('mark',{
   id:selectedStaff,day:el('attendanceDay').value,status:el('markState').value,arrival:el('arrival').value
